@@ -1,0 +1,50 @@
+{
+  "lans": {
+    "desk": {"ipv4": "192.0.2.0/24", "ipv6": "2001:db8:1::/64"},
+    "services": {"ipv4": "198.51.100.0/24", "ipv6": "2001:db8:2::/64"}
+  },
+  "hosts": {
+    "office-router": {
+      "routing": true,
+      "interfaces": [
+        {"lan": "desk", "address": "192.0.2.1/24"},
+        {"lan": "desk", "address": "2001:db8:1::1/64"},
+        {"lan": "services", "address": "198.51.100.1/24"},
+        {"lan": "services", "address": "2001:db8:2::1/64"}
+      ]
+    },
+    "desk-01": {
+      "interfaces": [
+        {"lan": "desk", "address": "192.0.2.25/24", "gateway": "192.0.2.1"},
+        {"lan": "desk", "address": "2001:db8:1::25/64", "gateway": "2001:db8:1::1"}
+      ]
+    },
+    "portal": {
+      "interfaces": [
+        {"lan": "services", "address": "198.51.100.20/24", "gateway": "198.51.100.1"},
+        {"lan": "services", "address": "2001:db8:2::20/64", "gateway": "2001:db8:2::1"}
+      ]
+    },
+    "legacy-printer": {
+      "interfaces": [
+        {"lan": "desk", "address": "192.0.2.50/24"}
+      ]
+    },
+    "inventory": {
+      "interfaces": [
+        {"lan": "services", "address": "198.51.100.60/24", "gateway": "198.51.100.1"},
+        {"lan": "services", "address": "2001:db8:2::60/64"}
+      ]
+    }
+  },
+  "dns": {
+    "portal.example.test": {"host": "portal", "A": "198.51.100.20", "AAAA": "2001:db8:2::20"},
+    "printer.example.test": {"host": "legacy-printer", "A": "192.0.2.50"},
+    "inventory.example.test": {"host": "inventory", "A": "198.51.100.60", "AAAA": "2001:db8:2::60"}
+  },
+  "probes": [
+    {"source": "desk-01", "lan": "desk", "target": "portal.example.test", "expect": {"ipv4": true, "ipv6": true}},
+    {"source": "desk-01", "lan": "desk", "target": "printer.example.test", "expect": {"ipv4": true, "ipv6": false}},
+    {"source": "desk-01", "lan": "desk", "target": "inventory.example.test", "expect": {"ipv4": true, "ipv6": false}}
+  ]
+}
